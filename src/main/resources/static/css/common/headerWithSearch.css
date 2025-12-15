@@ -1,0 +1,101 @@
+@charset "UTF-8";
+/*
+ * 날짜 : 2025/09/15 & 2025/09/25
+ * 이름 : 한탁원 & 이수연
+ * 내용 : header - css 초안 작성 & 수정 목록형에 맞게 로고와 검색창 위치, 헤더 전체 높이 수정
+ */
+* {
+    margin: 0;
+    padding: 0;
+}
+
+header, body {
+    background-color: #f3f7f6;
+}
+
+main {
+    min-height: 400px;
+}
+
+#header-top {
+    padding: 10px;
+    background-color: #C7D9D5;
+}
+
+.header-util {
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: right;
+}
+
+#header-top a {
+    padding-left: 10px;
+    text-decoration: none;
+    color: #175a48;
+}
+/* 현재 페이지의 링크에 적용될 스타일 (밑줄) */
+#header-top a.active {
+    text-decoration: underline; /* 밑줄을 추가하는 핵심 스타일 */
+    font-weight: bold;
+}
+
+#header-middle {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: right;
+}
+
+/* 로고 logo */
+#header-middle a img {
+    width: 350px;
+    height: auto;
+    padding: 50px 0;
+}
+
+/* 검색 ㅡㅡㅡㅡㅡㅡㅡㅡㅡ(headerNoSearch.html에는 적용안되는 부분)ㅡㅡㅡ */
+.search-form {
+    position: relative;
+    width: 100%;
+}
+
+.search-form input {
+    width: 360px;
+    padding: 10px 40px 10px 15px;
+    border: 3px solid #66968c;
+    border-radius: 8px;
+}
+
+.search-form button {
+    position: absolute;
+    top: 50%;
+    transform: translateX(-45px) translateY(-45%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+}
+
+.search-form button img {
+    width: 25px;
+    height: 25px;
+}
+/* 헤더: 로그아웃 버튼을 링크처럼 보이게 */
+.header-util form { display: inline; }              /* 폼이 줄바꿈 만들지 않게 */
+
+.header-util .btn-link {
+    background: none;
+    border: 0;
+    padding: 0 0 0 10px;                              /* #header-top a 와 동일 간격 */
+    margin: 0;
+    color: #175a48;                                   /* 링크 색과 동일 */
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+    appearance: none;                                 /* 기본 버튼 외형 제거 */
+    -webkit-appearance: none;
+}
+
+.header-util .btn-link:focus { outline: 2px solid rgba(0,0,0,.15); outline-offset: 2px; }

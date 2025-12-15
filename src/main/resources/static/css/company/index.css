@@ -1,0 +1,537 @@
+@charset "UTF-8";
+
+/*
+ * 날짜 : 2025/10/16 & 2025/10/20
+ * 이름 : 한탁원 & 이수연
+ * 내용 : index - css 초안 작성 & 마무리~
+ */
+body {
+    min-width: 1200px;
+}
+.content-wrap {
+    margin: 0 auto;
+    max-width: 1200px;
+}
+
+/* 메인 섹션 */
+#main-section {
+    width: 1200px;
+    flex-shrink: 0;
+    border: 3px solid #66968c;
+    border-radius: 8px;
+    background: white;
+}
+
+.section-title {
+    font-size: 30px;
+    font-weight: 300;
+    text-align: center;
+    margin-bottom: 30px;
+    color: #175a48;
+    letter-spacing: 2px;
+}
+/* ㅡㅡㅡ company index css ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ*/
+/* --- 1. hero-section --- */
+#hero-section {
+    position: relative;
+    padding-top: 150px; /* 상단 여백 */
+    padding-bottom: 100px;
+    overflow: hidden; /* 영역 밖으로 나가는 이미지 처리 */
+}
+
+.hero-header {
+    text-align: center;
+    z-index: 10;
+    position: relative; /* z-index 적용을 위해 position 추가 */
+}
+
+.logo-text {
+    display: block;
+    font-size: 56px; /* 폰트 크기 키움 */
+    font-weight: 300;
+    letter-spacing: 8px; /* 간격 늘림 */
+    margin-bottom: 5px;
+}
+
+.sub-text {
+    display: block;
+    font-size: 16px;
+    letter-spacing: 6px;
+    color: #666;
+}
+
+/* 메인 이미지 - 나뭇잎처럼 우측 상단 배치 */
+.header-image-container {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center bottom;
+    z-index: 0;
+    opacity: 0.9;
+}
+.header-image-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+
+}
+
+/* --- 2. about-us --- */
+#about-us {
+    padding: 100px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.about-content {
+    display: flex; /* 이미지와 텍스트를 가로로 배치 */
+    gap: 80px;
+    align-items: flex-start;
+    max-width: 900px;
+}
+
+.about-image-wrap {
+    width: 280px;
+    height: 280px;
+    border-radius: 50%; /* 원형 이미지 */
+    /* background-image: url('https://placehold.co/300x300/F1F8E9/388E3C?text=Plant+Focus');*/
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+.about-image-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+
+}
+
+.about-text-wrap {
+    flex-grow: 1;
+    padding-top: 30px;
+}
+
+.summary-text {
+    font-size: 18px;
+    margin-bottom: 20px;
+    font-weight: 500;
+}
+
+.detail-text {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 30px;
+}
+
+.read-more-btn {
+    display: inline-block;
+    color: #175a48;
+    text-decoration: none;
+    border-bottom: 1px solid #175a48;
+    padding-bottom: 2px;
+    transition: all 0.3s;
+}
+.read-more-btn:hover {
+    color: #388E3C;
+    border-bottom-color: #388E3C;
+}
+
+/* --- 3. gallery ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ */
+#gallery {
+    display: flex;
+    padding: 100px 0;
+    text-align: center;
+    background-color: #f9f9f9;
+}
+/* Gallery Styles for Slider */
+.gallery-sub-text {
+    text-align: center;
+    margin-bottom: 40px;
+    color: #666;
+    font-size: 16px;
+}
+
+.slider-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    position: relative;
+    padding: 0 60px; /* 버튼 공간 확보 */
+}
+
+.gallery-viewport {
+    overflow: hidden; /* 3개 아이템만 보이게 */
+
+    /* ************* [핵심 수정: 페이드 아웃 효과 추가] ************* */
+    /* to right: 왼쪽에서 오른쪽으로 마스크를 씌움. */
+    /* 0%와 100%는 투명(rgba(0,0,0,0)), 10%와 90%는 불투명(rgba(0,0,0,1))으로 설정 */
+    -webkit-mask-image: linear-gradient(
+            to right,
+            rgba(0, 0, 0, 0) 0%,   /* 왼쪽 끝: 투명 */
+            rgba(0, 0, 0, 1) 10%,  /* 왼쪽 페이드 시작: 불투명 */
+            rgba(0, 0, 0, 1) 90%,  /* 오른쪽 페이드 시작: 불투명 */
+            rgba(0, 0, 0, 0) 100%  /* 오른쪽 끝: 투명 */
+    );
+    mask-image: linear-gradient(
+            to right,
+            rgba(0, 0, 0, 0) 0%,
+            rgba(0, 0, 0, 1) 10%,
+            rgba(0, 0, 0, 1) 90%,
+            rgba(0, 0, 0, 0) 100%
+    );
+    /* ************************************************************ */
+}
+
+.gallery-track {
+    display: flex;
+    width: fit-content;
+    /* 스크롤 제어를 위해 flex 사용 */
+
+    /* ************* [핵심 수정: 부드러운 이동 효과 추가] ************* */
+    transition: transform 0.5s ease-in-out;
+    /* ************************************************************ */
+}
+
+/* 갤러리 아이템 (3개씩 보이도록 너비 계산) */
+.gallery-item {
+    /* (전체 폭 / 3) - 아이템 간격 */
+    /* width: calc(1000px / 3 - 20px); <---- 이 부분을 */
+
+    /* ************* [핵심 수정: 너비를 %로 변경] ************* */
+    /* 3개 아이템이 보이도록 (100% / 3) - 여백을 반영한 % */
+    /* 슬라이드 뷰포트(slider-container)가 1000px이니, 아이템 너비를 px 대신 %로 처리 */
+    /* 총 여백이 30px (margin-right)인데, 뷰포트 내에서는 100% 기준 계산이 복잡하니, */
+    /* 일단 전체 트랙 너비 계산이 쉽도록 아래와 같이 단순하게 바꿔볼게. */
+
+    flex-basis: 33.333%; /* 아이템 너비를 트랙 너비의 1/3로 설정 */
+    width: 33.333%; /* 명시적 너비도 %로 설정 */
+
+    flex-shrink: 0;
+    padding: 0 10px; /* 좌우 여백을 padding으로 대체 (아이템 사이 간격 조절) */
+    box-sizing: border-box; /* 패딩이 너비를 초과하지 않도록 설정 */
+    /* margin-right: 30px; <---- 이 마진은 제거해야 JS 계산이 깔끔해져 */
+
+    text-align: center;
+    background-color: #ffffff;
+    border-radius: 8px;
+    transition: transform 0.3s;
+}
+
+/* **팁:** `.slider-container`의 `padding: 0 60px;`와 버튼의 `left/right: 0`은 이미 잘 되어 있어서 괜찮아. */
+
+/* 이미지 영역: 정사각형 유지 (핵심) */
+.image-wrapper {
+    padding-top: 100%; /* 정사각형 비율 유지 */
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px 8px 0 0;
+}
+
+.gallery-item img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* 이미지가 잘리더라도 비율 유지하며 컨테이너 채움 */
+    transition: transform 0.3s ease-in-out;
+}
+
+.slogan-text {
+    padding: 15px 10px;
+    font-size: 14px;
+    color: #555;
+    font-weight: 400;
+}
+
+/* 네비게이션 버튼 스타일 */
+.nav-button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #66968c;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    cursor: pointer;
+    z-index: 20;
+    font-size: 18px;
+    border-radius: 50%;
+    transition: background 0.3s, opacity 0.3s;
+    line-height: 1;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.nav-button:hover {
+    background: #388E3C;
+}
+
+.nav-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.prev-btn { left: 0; }
+.next-btn { right: 0; }
+/* ㅡㅡㅡ 3. 최신글 섹션 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ*/
+#latest-story {
+    background-color: white;
+    padding: 120px 0 100px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.story-content {
+    width: 60%;
+    max-width: 800px;
+}
+
+.story-content h2 {
+    margin-bottom: 30px;
+    font-size: 2em;
+}
+
+/* 2. 최신글 리스트 스타일 */
+.latest-post-list {
+    list-style: none;
+    text-align: left;
+    border-top: 2px solid #4CAF50;
+}
+
+.latest-post-list li a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    text-decoration: none;
+    color: #333;
+    border-bottom: 1px solid #eee;
+    transition: background-color 0.3s;
+}
+
+.latest-post-list li a:hover {
+    background-color: #e8f5e9;
+}
+
+.post-title {
+    flex-grow: 1;
+    font-weight: 500;
+}
+
+.post-date {
+    width: 100px;
+    text-align: right;
+    font-size: 0.9em;
+    color: #999;
+}
+/* --- 4. join-us --- */
+#join-us {
+    padding-bottom: 120px;
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+#join-us p {
+    margin-bottom: 30px;
+    color: #777;
+}
+
+.join-form {
+    display: flex;
+    justify-content: center;
+}
+
+.join-form input {
+    padding: 12px;
+    width: 70%;
+    border: 1px solid #ddd;
+    margin-right: 10px;
+    border-radius: 4px;
+}
+
+.join-form button {
+    padding: 12px 25px;
+    background-color: #175a48;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    border-radius: 4px;
+    transition: background-color 0.3s;
+}
+.join-form button:hover {
+    background-color: #388E3C;
+}
+/* ㅡㅡㅡ 4. 히스토리 섹션 ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ */
+/* 4. 회사 이력 히스토리 섹션 (#history) */
+.full-page-section{
+
+}
+
+.history-content {
+    width: 80%;
+    margin: 0 auto; /* 중앙 절렬 */
+    position: relative;
+}
+
+.history-content h2 {
+    font-size: 2em;
+    text-align: center;
+    padding-bottom: 30px;
+}
+
+.timeline-item h3::after {
+    content: attr(data-label);
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #8fa5c0;
+    letter-spacing: 0.3px;
+    margin-top: 4px;
+}
+
+/* 1️⃣ 타임라인 컨테이너 */
+.timeline {
+    position: relative;
+    padding: 40px 0;
+    border-top: 2px solid #175a48;
+    border-bottom: 2px solid #175a48;
+    margin-bottom: 100px;
+}
+
+/* 2️⃣ 세로선 (::before 가상 요소를 사용) */
+.timeline::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: 100%;
+    background: #175a48;
+    transform: translateX(-50%);
+    z-index: 1;
+}
+
+/* 3️⃣ 타임라인 항목 */
+.timeline-item {
+    position: relative;
+    padding: 60px 0;
+    width: 50%; /* 컨테이너 절반 너비 */
+}
+
+/* 4️⃣ 홀수 번째 항목 (왼쪽 배치) */
+.timeline-item.left {
+    left: 0;
+    text-align: right;
+}
+
+/* 5️⃣ 짝수 번째 항목 (오른쪽 배치) */
+.timeline-item.right {
+    left: 50%;
+}
+
+
+
+/* 원형 포인트 위치 조정 */
+.circle-right {
+    position: absolute;
+    left: 0;
+    width: 20px;
+    height: 20px;
+    background: #175a48;
+    border-radius: 50%;
+    border: 4px solid #fff;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+}
+.circle-left {
+    position: absolute;
+    right: -27px;
+    width: 20px;
+    height: 20px;
+    background: #175a48;
+    border-radius: 50%;
+    border: 4px solid #fff;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+}
+
+.timeline-content {
+    background: #fff;
+    border-radius: 16px;
+    padding: 25px 30px;
+    box-shadow: 0 4px 12px #b3c3af;
+    color: #333;
+    max-width: 420px;
+    display: inline-block;
+    position: relative;
+    z-index: 3;
+}
+
+.timeline-content h3 {
+    color: #5b7f4d;
+    font-size: 1.4rem;
+    margin-bottom: 15px;
+}
+
+.timeline-content ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.timeline-content li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    white-space: nowrap;
+    margin-bottom: 8px;
+    color: #555;
+    font-size: 0.95rem;
+}
+
+.timeline-content .month {
+    color: #a3c49b;
+    font-weight: 600;
+    flex-shrink: 0;
+    width: 40px;
+    text-align: center;
+}
+
+/* 왼쪽은 evt-month 순서 */
+.timeline-item.left .timeline-content li {
+    flex-direction: row;
+    justify-content: flex-end;
+}
+
+.timeline-item.left .timeline-content .evt {
+    text-align: right;
+    margin-left: 10px;
+}
+
+/* 오른쪽은 month-evt 순서 (기본) */
+.timeline-item.right .timeline-content li {
+    flex-direction: row;
+    justify-content: flex-start;
+}
+
+.timeline-item.right .timeline-content .evt {
+    text-align: left;
+    margin-left: 10px;
+}
+
+/* 선과 카드가 겹치지 않도록 */
+.timeline-item.left .timeline-content {
+    margin-right: 40px;
+}
+.timeline-item.right .timeline-content {
+    margin-left: 40px;
+}

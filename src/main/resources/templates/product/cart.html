@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>product cart</title>
+    <!--
+        날짜 : 2025/10/22
+        이름 : 박효빈 (최종 수정)
+        내용 : 장바구니 페이지 + 선택 상품 합계 계산 & 주문 연동
+    -->
+    <link rel="stylesheet" th:href="@{/css/common/headerWithSearch.css}">
+    <link rel="stylesheet" th:href="@{/css/common/aside.css}">
+    <link rel="stylesheet" th:href="@{/css/product/cart.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+</head>
+<body>
+<div th:replace="~{common/headerWithSearch :: headerWithSearch}"></div>
+<main>
+    <div class="content-wrap">
+        <div th:replace="~{common/aside :: aside}"></div>
+        <section id="main-section">
+            <div class="top-nav">
+                <h5>장바구니</h5>
+                <ul class="page-nation">
+                    <li><a th:href="@{/}">Home</a></li>
+                    <li><a th:href="@{/product/cart}">장바구니</a></li>
+                </ul>
+            </div>
+
+            <section>
+                <form th:action="@{/product/order}" method="POST" id="orderForm" class="cart-form">
+                    <table class="cart-table">
+                        <thead>
+                        <tr>
+                            <th class="col-check"><input type="checkbox" id="checkAll"/></th>
+                            <th class="col-item">상품명</th>
+                            <th class="col-count">수량</th>
+                            <th class="col-price">판매가</th>
+                            <th class="col-dis">할인</th>
+                            <th class="col-point">포인트</th>
+                            <th class="col-fee">배송비</th>
+                            <th class="col-sum">총합</th>
+                            <th class="col-del">삭제</th>
+                        </tr>
+                        </thead>
+
+                        <tbody id="cart-items">
+                        <tr th:each="cart : ${cartList.content}">
+                            <td class="col-check">
+                                <input type="checkbox" class="rowCheck" name="cartIds" th:value="${cart.cartId}">
+                            </td>
+
+                            <td class="col-item-info">
+                                <div class="product-image">
+                                    <img th:src="@{${cart.img1}}"
+                                         alt="상품 이미지"
+                                         onerror="this.src='https://placehold.co/150x150/e0e0e0/000000?text=No+Image';">
+                                </div>
+                                <div class="product-info">
+                                    <h6>[[${cart.name}]]</h6>
+                                    <p>[[${cart.description}]]</p>
+                                </div>
+                            </td>
+
+                            <td>[[${cart.quantity}]]</td>
+                            <td><p class="price">[[${cart.price}]]</p></td>
+
+                            <td><p class="discount-rate">[[${cart.discountRate}]]</p></td>
+
+                            <td class="point">[[${cart.point * cart.quantity}]]</td>
+                            <td><p class="shopping-fee">[[${cart.deliveryFee}]]</p></td>
+
+                            <td class="row-total"
+                                th:text="${(cart.price * cart.quantity)
+                                           - ((cart.price * (cart.discountRate / 100.0)) * cart.quantity)
+                                           + (cart.deliveryFee != null ? cart.deliveryFee : 0)}">0</td>
+
+                            <td class="col-del-info">
+                                <a th:href="@{/product/order(cartId=${cart.cartId})}">바로 주문</a><br>
+                                <a href="#">삭제</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- ✅ 합계 영역 -->
+                    <section class="payment-summary">
+                        <h2>선택 상품 합계</h2>
+                        <div class="summary-details">
+                            <div class="item"><span>선택 상품수</span><span id="product-count">0</span></div>
+                            <div class="item"><span>상품금액</span><span id="product-price">0</span></div>
+                            <div class="item"><span>할인금액</span><span id="discount-price">0</span></div>
+                            <div class="item"><span>배송비</span><span id="shipping-fee">0</span></div>
+                            <hr>
+                            <div class="total-price"><span>전체주문금액</span><span id="total-order-price">0</span></div>
+                            <div class="item"><span>적립 포인트</span><span id="earned-points">0P</span></div>
+                        </div>
+                    </section>
+
+                    <button type="submit" id="orderButton">주문하기</button>
+                </form>
+
+                <!-- ✅ 페이지네이션 -->
+                <div class="pagination"
+                     th:with="
+                        pg=${cartList},
+                        now=${pg.number},
+                        total=${pg.totalPages},
+                        size=${pg.size},
+                        block=${5},
+                        start=${(now / block) * block},
+                        end=${ ((total - 1) < (start + block - 1)) ? (total - 1) : (start + block - 1) },
+                        prev=${ (now > 0) ? (now - 1) : 0 },
+                        next=${ ((now + 1) < total) ? (now + 1) : (total - 1) }
+                     ">
+                    <div th:if="${total > 0}">
+                        <a th:href="@{|?page=0&size=${size}|}" th:classappend="${pg.first} ? ' disabled'">« 처음</a>
+                        <a th:href="@{|?page=${prev}&size=${size}|}" th:classappend="${pg.first} ? ' disabled'">‹ 이전</a>
+                        <th:block th:each="i : ${#numbers.sequence(start, end)}">
+                            <a th:href="@{|?page=${i}&size=${size}|}" th:classappend="${i == now} ? ' active'">[[${i + 1}]]</a>
+                        </th:block>
+                        <a th:href="@{|?page=${next}&size=${size}|}" th:classappend="${pg.last} ? ' disabled'">다음 ›</a>
+                        <a th:href="@{|?page=${total - 1}&size=${size}|}" th:classappend="${pg.last} ? ' disabled'">마지막 »</a>
+                    </div>
+                </div>
+            </section>
+        </section>
+    </div>
+</main>
+<div th:replace="~{common/footer :: footer}"></div>
+
+<!-- ✅ JS 로직 -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const checkAll = document.getElementById("checkAll");
+        const checks = document.querySelectorAll(".rowCheck");
+        const orderBtn = document.getElementById("orderButton");
+        const form = document.getElementById("orderForm");
+
+        // 합계 영역
+        const productCount = document.getElementById("product-count");
+        const productPrice = document.getElementById("product-price");
+        const discountPrice = document.getElementById("discount-price");
+        const shippingFee = document.getElementById("shipping-fee");
+        const totalOrderPrice = document.getElementById("total-order-price");
+        const earnedPoints = document.getElementById("earned-points");
+
+        function updateSummary() {
+            let totalCount = 0, totalPrice = 0, totalDiscount = 0, totalDelivery = 0, totalPoint = 0;
+
+            checks.forEach(ch => {
+                if (ch.checked) {
+                    const row = ch.closest("tr");
+                    const price = parseFloat(row.querySelector(".price").innerText) || 0;
+                    const discountRate = parseFloat(row.querySelector(".discount-rate").innerText.replace('%','')) || 0;
+                    const quantity = parseInt(row.querySelector("td:nth-child(3)").innerText) || 1;
+                    const delivery = parseFloat(row.querySelector(".shopping-fee").innerText) || 0;
+                    const point = parseFloat(row.querySelector(".point").innerText) || 0;
+
+                    const discount = (price * (discountRate / 100)) * quantity;
+                    totalCount++;
+                    totalPrice += price * quantity;
+                    totalDiscount += discount;
+                    totalDelivery += delivery;
+                    totalPoint += point;
+                }
+            });
+
+            const total = totalPrice - totalDiscount + totalDelivery;
+
+            productCount.innerText = totalCount;
+            productPrice.innerText = totalPrice.toLocaleString();
+            discountPrice.innerText = "-" + totalDiscount.toLocaleString();
+            shippingFee.innerText = totalDelivery.toLocaleString();
+            totalOrderPrice.innerText = total.toLocaleString();
+            earnedPoints.innerText = totalPoint.toLocaleString() + "P";
+        }
+
+        // ✅ 전체 선택 / 해제
+        checkAll.addEventListener("change", () => {
+            checks.forEach(ch => ch.checked = checkAll.checked);
+            updateSummary();
+        });
+
+        // ✅ 개별 체크 변경 시
+        checks.forEach(ch => ch.addEventListener("change", () => {
+            const totalChecked = [...checks].filter(c => c.checked).length;
+            checkAll.checked = (totalChecked === checks.length);
+            checkAll.indeterminate = (totalChecked > 0 && totalChecked < checks.length);
+            updateSummary();
+        }));
+
+        // ✅ 주문하기 버튼 클릭 시
+        orderBtn.addEventListener("click", (e) => {
+            const selected = [...checks].filter(c => c.checked);
+            if (selected.length === 0) {
+                e.preventDefault();
+                alert("주문할 상품을 선택하세요.");
+                return;
+            }
+
+            // 선택되지 않은 상품은 전송 제외
+            checks.forEach(ch => {
+                if (!ch.checked) ch.disabled = true;
+            });
+
+            form.submit();
+        });
+
+        updateSummary(); // 초기 실행
+    });
+</script>
+
+</body>
+</html>

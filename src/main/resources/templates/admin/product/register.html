@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>관리자 상품등록</title>
+    <link rel="stylesheet" th:href="@{/css/admin/product/register.css}">
+</head>
+<!--
+    날짜 : 2025/09/24
+    이름 : 한탁원 / 수정 : 박효빈
+    내용 : 관리자 상품 등록 (엔티티 확장 대응)
+-->
+<body>
+<th:block th:replace="~{admin/common/header :: header}"></th:block>
+<main>
+    <section class="content-wrap">
+        <div th:replace="~{admin/common/aside :: aside}"></div>
+
+        <section id="main-section">
+            <div class="top-nav">
+                <h3>상품등록</h3>
+                <ul class="page-nation">
+                    <li><a th:href="@{/admin/}">Home</a></li>
+                    <li><a href="#">상품관리</a></li>
+                    <li><a th:href="@{/admin/product/register}">상품등록</a></li>
+                </ul>
+            </div>
+
+            <form method="post" th:action="@{/admin/product/register}" enctype="multipart/form-data">
+                <!-- 상품분류 -->
+                <h3>상품분류</h3>
+                <p class="guide-text">1차, 2차 카테고리 기본분류는 반드시 선택하셔야 합니다.</p>
+                <table>
+                    <tr>
+                        <th>1차 분류</th>
+                        <td>
+                            <select name="classification1" id="classification1" required>
+                                <option value="" disabled selected hidden>1차 분류 선택 ▼</option>
+                                <option th:each="slug : ${parentSlugList}"
+                                        th:value="${slug.cateId}"
+                                        th:text="${slug.name}"></option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>2차 분류</th>
+                        <td>
+                            <select name="slug" id="classification2" required>
+                                <option value="" disabled selected hidden>2차 분류 선택 ▼</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <input type="hidden" name="categorySlug" id="categorySlug">
+                </table>
+
+                <!-- 기본정보 -->
+                <h3>기본정보</h3>
+                <p class="guide-text">기본정보는 반드시 입력하셔야 합니다.</p>
+                <table>
+                    <tr><th>상품명</th><td><input type="text" name="name" required></td></tr>
+                    <tr><th>기본설명</th><td><input type="text" name="description"></td></tr>
+                    <tr><th>제조사</th><td><input type="text" name="manufacturer"></td></tr>
+                    <tr><th>상품금액</th><td><input type="number" name="price" min="0" step="1" required> 원</td></tr>
+                    <tr><th>할인율</th><td><input type="number" name="discountRate" min="0" max="100" step="1" value="0"> %</td></tr>
+                    <tr><th>포인트</th><td><input type="number" name="point" min="0" step="1" value="0"> 원</td></tr>
+                    <tr><th>재고수량</th><td><input type="number" name="stock" min="0" step="1" required> 개</td></tr>
+                    <tr><th>배송비</th><td><input type="number" name="deliveryFee" min="0" step="1" value="0"> 원</td></tr>
+                </table>
+
+                <!-- 이미지 업로드 -->
+                <h3>상품이미지</h3>
+                <table>
+                    <tr><th>목록 이미지</th><td><input type="file" name="imgFile1" accept="image/*"></td></tr>
+                    <tr><th>메인 이미지</th><td><input type="file" name="imgFile2" accept="image/*"></td></tr>
+                    <tr><th>상세 이미지</th><td><input type="file" name="imgFile3" accept="image/*"></td></tr>
+                    <tr><th>상품 상세정보</th><td><input type="file" name="imgFileDetail" accept="image/*"></td></tr>
+                </table>
+
+                <!-- 상품정보 제공고시 -->
+                <h3>상품정보 제공고시</h3>
+                <p class="guide-text">[전자상거래에 관한 상품정보 제공에 관한 고시] 항목에 의거 등록하는 정보입니다.</p>
+                <table>
+                    <tr>
+                        <th>상품상태</th>
+                        <td><input type="text" name="status" value="새상품" required></td>
+                    </tr>
+                    <tr>
+                        <th>부가세 면세여부</th>
+                        <td><input type="text" name="tax" value="과세상품" required></td>
+                    </tr>
+                    <tr>
+                        <th>영수증 발행</th>
+                        <td><input type="text" name="receipt" value="발행가능 - 신용카드전표, 온라인현금영수증" class="long-textbox" required></td>
+                    </tr>
+                    <tr>
+                        <th>사업자구분</th>
+                        <td><input type="text" name="sellerType" value="사업자판매자" class="long-textbox" required></td>
+                    </tr>
+                    <tr>
+                        <th>원산지</th>
+                        <td><input type="text" name="origin" value="국내산" required></td>
+                    </tr>
+                </table>
+
+                <p class="final-guide-text">
+                    전자상거래 등에서의 상품 정보 제공 고시에 따라, 총 35개 상품군별로 요구되는 상품 특성 정보를 양식에 맞춰 입력할 수 있습니다.
+                </p>
+
+                <div class="button-group">
+                    <button type="submit" class="btn-insert">등록하기</button>
+                </div>
+            </form>
+
+            <!-- 2차 카테고리 동적 불러오기 -->
+            <script th:inline="javascript">
+                const c1 = document.getElementById('classification1');
+                const c2 = document.getElementById('classification2');
+                const base = /*[[@{/admin/product/register/category/}]]*/ '/admin/product/register/category/';
+
+                c1.addEventListener('change', async () => {
+                    const parentId = c1.value;
+                    if (!parentId) return;
+
+                    c2.innerHTML = '<option value="" disabled selected>불러오는 중...</option>';
+
+                    try {
+                        const res = await fetch(base + parentId);
+                        if (!res.ok) throw new Error();
+                        const items = await res.json();
+                        c2.innerHTML = '<option value="" disabled selected hidden>2차 분류 선택 ▼</option>';
+                        items.forEach(it => {
+                            const opt = document.createElement('option');
+                            opt.value = it.slug;
+                            opt.textContent = it.name;
+                            c2.appendChild(opt);
+                        });
+                    } catch (e) {
+                        c2.innerHTML = '<option value="">불러오기 실패</option>';
+                    }
+                });
+            </script>
+        </section>
+    </section>
+</main>
+<script th:src="@{/js/admin/aside.js}"></script>
+</body>
+</html>

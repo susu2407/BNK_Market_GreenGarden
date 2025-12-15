@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>admin delivery</title>
+    <!--
+        날짜 : 2025/09/28
+        이름 : 이수연
+        내용 : 관리자 배송현황 페이지
+    -->
+    <link rel="stylesheet" th:href="@{/css/admin/order/commonOrder.css}">
+</head>
+<body>
+<div th:replace="~{admin/common/header :: header}"></div>
+<main>
+    <section class="content-wrap">
+        <div th:replace="~{admin/common/aside :: aside}"></div>
+        <section id="main-section">
+            <div class="top-nav">
+                <h5>배송현황</h5>
+                <ul class="page-nation">
+                    <li><a th:href="@{/admin/}">Home</a></li>
+                    <li><a href="#">주문관리</a></li>
+                    <li><a th:href="@{/admin/order/delivery}">배송현황</a></li>
+                </ul>
+            </div>
+            <form th:action="@{#}" method="get" class="search-form">
+                <select>
+                    <option name="searchType" value="invoiceNo">송장번호</option>
+                    <option name="searchType" value="orderNo">주문번호</option>
+                    <option name="searchType" value="name">수령인</option>
+                </select>
+                <input type="text" name="keyword" placeholder="세부 검색을 해보세요"/>
+                <button type="submit">
+                    <img th:src="@{/images/magnifier.png}" alt="돋보기" />
+                </button>
+            </form>
+            <table class="order-table">
+                <tr>
+                    <th>송장번호</th>
+                    <th>택배사</th>
+                    <th>주문번호</th>
+                    <th>수령인</th>
+                    <th>상품명</th>
+                    <th>건수</th>
+                    <th>물품합계</th>
+                    <th>배송비</th>
+                    <th>배송상태</th>
+                    <th>접수일</th>
+                </tr>
+                <tr th:each="delivery, stat : ${deliveryList}">
+                    <td><span class="delivery-number-link" th:attr="data-orderno=${delivery.invoiceNo}" onclick="openModal('modalDeliveryDetail', this.dataset.orderno)">[[${delivery.invoiceNo}]]</span></td>
+                    <td>[[${delivery.company}]]</td>
+                    <td>[[${delivery.orderNo}]]</td>
+                    <td>[[${delivery.recName}]]</td>
+                    <td>[[${delivery.name}]]</td>
+                    <td>[[${delivery.quantity}]]</td>
+                    <td>[[${delivery.totalPrice}]]</td>
+                    <td>[[${delivery.deliveryFee}]]</td>
+                    <td style="color: dodgerblue">[[${delivery.status}]]</td>
+                    <td>[[${delivery.createdAt}]]</td>
+                </tr>
+
+            </table>
+            <div class="pagination"
+                 th:with="
+                    page=${deliveryList},
+                    now=${page.number},
+                    total=${page.totalPages},
+                    size=${page.size},
+                    block=${5},
+                    start=${(now / block) * block},
+                    end=${ ((total - 1) < (start + block - 1)) ? (total - 1) : (start + block - 1) },
+                    prev=${ (now > 0) ? (now - 1) : 0 },
+                    next=${ ((now + 1) < total) ? (now + 1) : (total - 1) },
+                    st=${param.searchType != null ? param.searchType[0] : ''},
+                    kw=${param.keyword    != null ? param.keyword[0]    : ''}
+                 ">
+                <div th:if="${total > 0}">
+                    <a th:href="@{|?page=0&size=${size}&searchType=${st}&keyword=${kw}|}"
+                       th:classappend="${page.first} ? ' disabled'">« 처음</a>
+
+                    <a th:href="@{|?page=${prev}&size=${size}&searchType=${st}&keyword=${kw}|}"
+                       th:classappend="${page.first} ? ' disabled'">‹ 이전</a>
+
+                    <th:block th:each="i : ${#numbers.sequence(start, end)}">
+                        <a th:href="@{|?page=${i}&size=${size}&searchType=${st}&keyword=${kw}|}"
+                           th:classappend="${i == now} ? ' active'">[[${i + 1}]]</a>
+                    </th:block>
+
+                    <a th:href="@{|?page=${next}&size=${size}&searchType=${st}&keyword=${kw}|}"
+                       th:classappend="${page.last} ? ' disabled'">다음 ›</a>
+
+                    <a th:href="@{|?page=${total - 1}&size=${size}&searchType=${st}&keyword=${kw}|}"
+                       th:classappend="${page.last} ? ' disabled'">마지막 »</a>
+                </div>
+            </div>
+        </section>
+    </section>
+</main>
+<div th:replace="~{admin/common/footer :: footer}"></div>
+<div th:replace="~{admin/order/_deliveryDetail :: modal-delivery-detail}"></div>
+<script th:inline="javascript">
+    window.BASE_URL = /*[[@{/}]]*/ "/greengarden/";  // 반드시 "/"로 fallback
+</script>
+<script th:src="@{/js/admin/order/order.js}"></script>
+<script th:src="@{/js/admin/aside.js}"></script>
+</body>
+</html>

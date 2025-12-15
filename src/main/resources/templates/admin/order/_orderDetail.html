@@ -1,0 +1,136 @@
+<!--
+    날짜 : 2025/09/28 & 2025/10/07
+    이름 : 이수연
+    내용 : 주문현황 - 주문상세 모달 & 화면(html,css)완료
+-->
+<div id="modalOrderDetail" th:fragment="modal-order-detail">
+    <link rel="stylesheet" th:href="@{/css/admin/order/_orderDetail.css}">
+    <div class="modal-content">
+        <button class="close-button" onclick="closeModal('modalOrderDetail')">&times;</button>
+        <div class="modal-header">
+            <div class="modal-title">
+                <h2>주문상세</h2>
+                <p class="order-number">'주문번호'</p>
+            </div>
+        </div>
+        <div class="modal-body">
+            <!-- 상품정보 -->
+            <h2>주문상품</h2>
+            <section class="order-list-section">
+                <table class="cart-table">
+                    <thead>
+                    <tr>
+                        <th></th>
+                        <th>상품번호</th>
+                        <th>상품명</th>
+                        <th>판매자</th>
+                        <th>가격</th>
+                        <th>할인</th>
+                        <th>수량</th>
+                        <th>배송비</th>
+                        <th>결제금액</th>
+                    </tr>
+                    </thead>
+                    <tbody id="cart-items">
+                    <tr>
+                        <td class="col-item-info">
+                            <div class="product-image">
+                                <img src="https://placehold.co/150x150/e0e0e0/000000?text=Product+Image" alt="상품명" onerror="this.src='https://placehold.co/150x150/e0e0e0/000000?text=Product+Image';" >
+                            </div>
+                        </td>
+                        <td><a href="#">120120021</a></td>
+                        <td>OOO</td>
+                        <td>(주)상호명</td>
+                        <td>29,500원</td>
+                        <td>-1,200원</td>
+                        <td>3</td>
+                        <td>0</td>
+                        <td>68,400원</td>
+                    </tr>
+                    </tbody>
+                </table>
+                <!-- 총 합계 -->
+                <div class="order-contain order-chek">
+                    <div class="payment-summary">
+                        <h2>최종결제정보</h2>
+                        <div class="summary-details">
+                            <div class="item">
+                                <span>상품수</span>
+                                <span id="product-count">1</span>
+                            </div>
+                            <div class="item">
+                                <span>상품금액</span>
+                                <span id="product-price">27,000</span>
+                            </div>
+                            <div class="item">
+                                <span>할인금액</span>
+                                <span id="discount-price">-1,350</span>
+                            </div>
+                            <div class="item">
+                                <span>배송비</span>
+                                <span id="shipping-fee">0</span>
+                            </div>
+                            <div class="item">
+                                <span>할인</span>
+                                <span id="coupon-discount">-1,000</span>
+                            </div>
+                            <hr>
+                            <div class="total-price">
+                                <span>전체주문금액</span>
+                                <span id="total-order-price">24,650</span>
+                            </div>
+                            <div class="item">
+                                <span>적립 포인트</span>
+                                <span id="earned-points">270</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- 결제정보 -->
+            <h2>결제정보</h2>
+            <section>
+                <table class="del-info-table">
+                    <tr>
+                        <th>주문날짜</th>
+                        <td id="pay-orderedAt"></td>
+                    </tr>
+                    <tr class="order-num">
+                        <th>주문번호</th>
+                        <td id="pay-orderNo"></td>
+                    </tr>
+                    <tr>
+                        <th>주문자명</th>
+                        <td id="pay-buyerName"></td>
+                    </tr>
+                    <tr>
+                        <th>배송 주소</th>
+                        <td id="pay-buyerAddress"></td>
+                    </tr>
+                    <tr>
+                        <th>연락처</th>
+                        <td id="pay-buyerPhone"></td>
+                    </tr>
+                </table>
+            </section>
+            <!-- 배송정보 -->
+            <h2>배송정보</h2>
+            <section>
+                <table class="order-info-table">
+                    <tr>
+                        <th>수취인</th>
+                        <td id="ship-recName"></td>
+                    </tr>
+                    <tr>
+                        <th>연락처</th>
+                        <td id="ship-recPhone"></td>
+                    </tr>
+                    <tr>
+                        <th>배송지 주소</th>
+                        <td id="ship-recAddress"></td>
+                    </tr>
+                </table>
+            </section>
+        </div>
+    </div>
+</div>

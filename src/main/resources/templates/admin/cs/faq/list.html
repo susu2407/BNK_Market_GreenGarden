@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>admin CS FAQ list</title>
+    <!-- 날짜 : 2025/10/20
+    이름 : 박효빈
+    내용 : 관리자 FAQ 목록 페이지 -->
+    <link rel="stylesheet" th:href="@{/css/admin/common/header.css}" />
+    <link rel="stylesheet" th:href="@{/css/admin/cs/admincsmain.css}" />
+    <link rel="stylesheet" th:href="@{/css/admin/common/footer.css}" />
+</head>
+
+<body>
+<!-- ✅ 공통 헤더 -->
+<div th:replace="~{admin/common/header :: header}"></div>
+
+<main>
+    <section class="content-wrap">
+        <!-- ✅ 공통 사이드바 -->
+        <div th:replace="~{admin/common/aside :: aside}"></div>
+
+        <section id="main-section">
+            <!-- 상단 네비 -->
+            <div class="top_nav">
+                <h5>FAQ 목록</h5>
+                <ul class="page_nation">
+                    <li><a th:href="@{/admin/}">Home</a></li>
+                    <li><a href="#">고객센터</a></li>
+                    <li><a th:href="@{/admin/cs/faq/list}">FAQ</a></li>
+                </ul>
+            </div>
+
+            <!-- ✅ 카테고리 검색 -->
+            <div class="search-form">
+                <select id="category1Select" onchange="updateCategory2Options()">
+                    <option value="">1차 카테고리 선택</option>
+                    <option value="회원">회원</option>
+                    <option value="쿠폰/이벤트">쿠폰/이벤트</option>
+                    <option value="주문/결재">주문/결재</option>
+                    <option value="배송">배송</option>
+                    <option value="취소/반품/교환">취소/반품/교환</option>
+                    <option value="여행/숙박/항공">여행/숙박/항공</option>
+                    <option value="안전거래">안전거래</option>
+                </select>
+
+                <select id="category2Select" onchange="filterFaqList()">
+                    <option value="">2차 카테고리 선택</option>
+                </select>
+            </div>
+
+            <!-- ✅ FAQ 목록 테이블 -->
+            <table class="admincsnotice-table">
+                <thead>
+                <tr>
+                    <th style="width: 30px;">
+                        <input type="checkbox" id="selectAll" onclick="toggleAllCheckboxes(this)" />
+                    </th>
+                    <th>번호</th>
+                    <th>1차 카테고리</th>
+                    <th>2차 카테고리</th>
+                    <th>제목</th>
+                    <th>조회</th>
+                    <th>등록일</th>
+                    <th style="width: 80px;">관리</th>
+                </tr>
+                </thead>
+
+                <tbody id="faqTableBody">
+                <tr id="selectCategoryMessage">
+                    <td colspan="8" style="text-align: center;">카테고리를 선택해 주세요.</td>
+                </tr>
+
+                <tr id="noDataMessage" style="display: none;">
+                    <td colspan="8" style="text-align: center;">등록된 FAQ가 없습니다.</td>
+                </tr>
+
+                <!-- FAQ 데이터 -->
+                <th:block th:each="entry : ${faqMap}">
+
+
+                    <tr th:each="faq, iterStat : ${entry.value}"
+                        class="faq-row"
+                        th:attr="data-category1=${faq.category1}, data-category2=${faq.category2}, data-index=${iterStat.index}"
+                        style="display: none;">
+                        <td><input type="checkbox" name="admincscheck" th:value="${faq.faqId}" /></td>
+                        <td th:text="${faq.faqId}">1</td>
+                        <td th:text="${faq.category1}">회원</td>
+                        <td th:text="${faq.category2}">가입</td>
+                        <td>
+                            <a th:href="@{/admin/cs/faq/view(faqId=${faq.faqId})}"
+                               th:text="${faq.title}"></a>
+                        </td>
+                        <td th:text="${faq.views}">0</td>
+                        <td th:text="${#temporals.format(faq.createdAt, 'yyyy.MM.dd')}">25.10.20</td>
+                        <td>
+                            <button type="button"
+                                    th:onclick="|location.href='@{/admin/cs/faq/modify(faqId=${faq.faqId})}'|"
+                                    class="btn-modify">수정</button>
+                            <button type="button"
+                                    class="btn-delete"
+                                    th:onclick="deleteFaq(${faq.faqId})">삭제</button>
+                        </td>
+                    </tr>
+                </th:block>
+                </tbody>
+            </table>
+
+            <!-- ✅ 하단 버튼 -->
+            <div class="action-buttons">
+                <button type="button" onclick="deleteSelected()" class="btn-delete-all">선택삭제</button>
+                <button type="button" class="btn-write"
+                        th:onclick="|location.href='@{/admin/cs/faq/write}'|">작성하기</button>
+            </div>
+
+            <!-- ✅ 숨겨진 폼 (선택삭제용) -->
+            <form id="deleteForm" th:action="@{/admin/cs/faq/deleteMultiple}" method="post">
+                <input type="hidden" id="faqIdsInput" name="faqIds">
+            </form>
+        </section>
+    </section>
+</main>
+
+<!-- ✅ 공통 footer -->
+<div th:replace="~{admin/common/footer :: footer}"></div>
+
+<!-- ✅ JS -->
+<script>
+    // 1차 카테고리별 2차 카테고리 목록
+    const category2Options = {
+        '회원': ['가입', '탈퇴', '회원정보'],
+        '쿠폰/이벤트': ['쿠폰', '이벤트/할인'],
+        '주문/결재': ['주문', '결재'],
+        '배송': ['배송 일반', '택배/수령'],
+        '취소/반품/교환': ['취소/변경', '반품/교환'],
+        '여행/숙박/항공': ['예약/구매', '취소/변경'],
+        '안전거래': ['이용규정', '피해예방']
+    };
+
+    // ✅ 1차 선택 시 2차 옵션 갱신
+    function updateCategory2Options() {
+        const category1Select = document.getElementById('category1Select');
+        const category2Select = document.getElementById('category2Select');
+        const category1 = category1Select.value;
+
+        category2Select.innerHTML = '<option value="">2차 카테고리 선택</option>';
+
+        if (category1 && category2Options[category1]) {
+            category2Options[category1].forEach(option => {
+                const opt = document.createElement('option');
+                opt.value = option;
+                opt.textContent = option;
+                category2Select.appendChild(opt);
+            });
+        }
+        filterFaqList();
+    }
+
+    // ✅ 카테고리 필터링
+    function filterFaqList() {
+        const c1 = document.getElementById('category1Select').value;
+        const c2 = document.getElementById('category2Select').value;
+
+        const selectMsg = document.getElementById('selectCategoryMessage');
+        const noDataMsg = document.getElementById('noDataMessage');
+        const headers = document.querySelectorAll('.category-header');
+        const rows = document.querySelectorAll('.faq-row');
+
+        headers.forEach(h => h.style.display = 'none');
+        rows.forEach(r => r.style.display = 'none');
+
+        if (!c1 || !c2) {
+            selectMsg.style.display = '';
+            noDataMsg.style.display = 'none';
+            return;
+        }
+
+        selectMsg.style.display = 'none';
+        let hasData = false;
+        let count = 0;
+
+        headers.forEach(h => {
+            if (h.dataset.category1 === c1 && h.dataset.category2 === c2) h.style.display = '';
+        });
+
+        rows.forEach(r => {
+            if (r.dataset.category1 === c1 && r.dataset.category2 === c2) {
+                if (count < 10) {
+                    r.style.display = '';
+                    hasData = true;
+                    count++;
+                }
+            }
+        });
+
+        noDataMsg.style.display = hasData ? 'none' : '';
+    }
+
+    // ✅ 전체선택 체크박스
+    function toggleAllCheckboxes(source) {
+        const checkboxes = document.getElementsByName('admincscheck');
+        checkboxes.forEach(cb => {
+            if (cb.closest('tr').style.display !== 'none') cb.checked = source.checked;
+        });
+    }
+
+    // ✅ 선택삭제 (폼 전송 방식)
+    function deleteSelected() {
+        const checked = [...document.getElementsByName('admincscheck')].filter(cb => cb.checked && cb.closest('tr').style.display !== 'none');
+
+        if (checked.length === 0) {
+            alert('삭제할 항목을 선택해 주세요.');
+            return;
+        }
+
+        if (confirm(`${checked.length}개 항목을 삭제하시겠습니까?`)) {
+            const ids = checked.map(cb => cb.value);
+            document.getElementById('faqIdsInput').value = ids.join(',');
+            document.getElementById('deleteForm').submit();
+        }
+    }
+
+    // ✅ 단일 삭제
+    function deleteFaq(faqId) {
+        if (confirm(`FAQ ${faqId}를 삭제하시겠습니까?`)) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/admin/cs/faq/delete';
+
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'faqId';
+            input.value = faqId;
+
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', filterFaqList);
+</script>
+<script th:src="@{/js/admin/aside.js}"></script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+@charset "UTF-8";
+
+
+
+    .login-page {
+        max-width: 700px;   /* 전체 폭 제한 */
+        margin: 40px auto 80px; /* 가운데 정렬 + 위/아래 여백 */
+
+    }
+
+    /* 로그인 타이틀 */
+    .login-title {
+        font-size:22px;
+        font-weight:700;
+        color:#175a48;
+        margin-bottom:20px;
+        border-bottom:2px solid #175a48;
+        padding-bottom:5px;
+    }
+
+    /* 로그인 박스 정렬 */
+    .login-box {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 40px;
+        margin-bottom: 20px;
+    }
+
+    .login-form {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .login-form input {
+        height:38px;
+        border:1px solid #66968c;
+        border-radius:4px;
+        padding:0 10px;
+    }
+    .btn-login {
+        margin-top:10px;
+        height:42px;
+        background:#175a48;
+        color:#fff;
+        border:none;
+        border-radius:4px;
+        font-weight:700;
+        cursor:pointer;
+    }
+    .btn-login:hover {background:#2b6b34}
+
+    .login-banner {
+        margin: 30px;
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .banner-box {
+        width:100%;
+        max-width:420px;
+        height:200px;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        color:#999;
+    }
+    .banner-box img {
+        width: 100%;       /* 부모 크기에 맞게 꽉 채우기 */
+        height: 100%;      /* 세로도 부모 높이에 맞게 */
+        object-fit: cover; /* 비율 깨지지 않게 채우기 */
+        border-radius: 4px; /* 모서리 살짝 둥글게 (옵션) */
+    }
+
+    /* 옵션 */
+    .login-options {
+        font-size:14px;
+        margin:20px 0;
+    }
+    .login-options a {
+        color:#175a48;
+        text-decoration:none;
+    }
+    .login-options a:hover {text-decoration:underline}
+
+    /* 소셜 */
+    .social-login {
+        margin:20px 0;
+        display:flex;
+        gap:12px;
+    }
+    .social-login button {
+        width:48px; height:48px;
+        border-radius:50%;
+        border:none;
+        font-weight:700;
+        cursor:pointer;
+    }
+    .naver {background:#2db400; color:#fff;}
+    .kakao {background:#fae100; color:#3c1e1e;}
+    .google {background:#fff; border:1px solid #ccc; color:#333;}
+
+    /* 하단 작은 배너 */
+    .sub-banners {
+        margin-top:30px;
+        display:flex;
+        gap:10px;
+    }
+    .sub-banner {
+        flex:1;
+        height:100px;
+        border:1px solid #ccc;
+        background:#f3f7f6;
+    }
+
+    .sub-banner img {
+        width: 100%;        /* 부모 박스 가로에 꽉 차게 */
+        height: 100%;       /* 부모 박스 높이에 꽉 차게 */
+        object-fit: cover;  /* 비율 유지하면서 빈공간 없이 */
+    }
+
+    /* === GreenGarden Toast === */
+    .gg-toast {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        z-index: 9999;
+        min-width: 280px;
+        max-width: 420px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0,0,0,.12);
+        background: #fff;
+        color: #111;
+        display: flex;
+        align-items: start;
+        gap: 10px;
+        animation: gg-slide-in .18s ease-out;
+        border: 1px solid #e6ecea;
+    }
+    .gg-toast.success { border-color: #d9efe5; }
+    .gg-toast.error   { border-color: #f1d9d9; }
+
+    .gg-toast .gg-dot {
+        width: 10px; height: 10px; margin-top: 6px; border-radius: 50%;
+        background: #2d6f54;           /* brand */
+    }
+    .gg-toast.success .gg-dot { background:#2d6f54; }
+    .gg-toast.error   .gg-dot { background:#d33; }
+
+    .gg-toast .gg-msg { line-height: 1.45; font-size: 14px; }
+    .gg-toast .gg-close {
+        margin-left: auto; cursor: pointer; font-size: 18px; line-height: 1;
+        border: 0; background: transparent; padding: 2px 4px; color: #6f7b79;
+    }
+    .gg-toast .gg-close:hover { color:#111; }
+
+    @keyframes gg-slide-in {
+        from { transform: translateY(-8px); opacity: 0; }
+        to   { transform: translateY(0);    opacity: 1; }
+    }
+    @keyframes gg-fade-out {
+        to { transform: translateY(-6px); opacity: 0; }
+    }
+
+/* Google 링크를 원형 아이콘 버튼으로 (N/Talk과 동일 크기) */
+.social-login a[href*="/oauth2/authorization/google"]{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:48px;
+    height:48px;
+    border-radius:50%;
+    background:#fff;
+    border:1px solid #ccc;
+    text-decoration:none;
+    /* 'Google로 로그인' 긴 텍스트는 숨기고, 아이콘은 가상요소로 표시 */
+    font-size:0;
+    position:relative;
+    box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    transition: border-color .15s, box-shadow .15s, transform .05s;
+}
+
+/* 가운데 'G' 표시 */
+.social-login a[href*="/oauth2/authorization/google"]::before{
+    content:"G";
+    font-size:20px;
+    font-weight:800;
+    line-height:1;
+    /* 구글 컬러 느낌 */
+    background: linear-gradient(90deg,#4285F4 0 25%, #34A853 25% 50%, #FBBC05 50% 75%, #EA4335 75% 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color: transparent;
+}
+
+/* hover/active/focus 상태 */
+.social-login a[href*="/oauth2/authorization/google"]:hover{
+    border-color:#2d6f54;
+    box-shadow: 0 3px 12px rgba(0,0,0,.08);
+}
+.social-login a[href*="/oauth2/authorization/google"]:active{
+    transform: translateY(1px);
+}
+.social-login a[href*="/oauth2/authorization/google"]:focus{
+    outline:2px solid #2d6f54;
+    outline-offset:2px;
+}

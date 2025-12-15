@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>마이페이지 | Green Garden</title>
+    <!-- 공통 CSS -->
+    <link rel="stylesheet" th:href="@{/css/common/headerWithSearch.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+    <!-- my 전용 CSS -->
+    <link rel="stylesheet" th:href="@{/css/my/home.css}">
+    <link rel="stylesheet" th:href="@{/css/my/aside.css}">
+</head>
+<body>
+
+<!-- 공통 헤더 -->
+<div th:replace="~{common/headerNoSearch :: headerNoSearch}"></div>
+
+<main class="mypage-container">
+    <!-- 어사이드 -->
+    <div th:replace="~{my/aside :: aside}"></div>
+
+    <!-- 본문 -->
+    <section class="content">
+        <div th:if="${!loginStatus}" class="empty-box login-required">
+            <p>로그인 후 마이페이지를 이용하실 수 있습니다.</p>
+            <a th:href="@{/member/login}" class="btn-primary">로그인 하러가기</a>
+        </div>
+
+        <div th:if="${loginStatus}" class="home-sections">
+            <div th:if="${msg}" class="alert success" th:text="${msg}"></div>
+            <div th:if="${errorMsg}" class="alert error" th:text="${errorMsg}"></div>
+
+            <div class="banner-area" th:insert="~{my/fragments/banner :: mypageBanner}"></div>
+
+            <section class="my-summary">
+                <div class="summary-header">
+                    <h2>마이페이지 요약 정보</h2>
+                    <p>최근 활동 현황을 한눈에 확인해 보세요.</p>
+                </div>
+                <div class="summary-grid">
+                    <div class="summary-card">
+                        <span class="summary-label">주문</span>
+                        <strong class="summary-value" th:text="${homeSummary.orderCount}">0</strong>
+                        <span class="summary-desc">수취확인 안 한 주문건수</span>
+                    </div>
+                    <div class="summary-card">
+                        <span class="summary-label">쿠폰</span>
+                        <strong class="summary-value" th:text="${homeSummary.availableCouponCount}">0</strong>
+                        <span class="summary-desc">현재 보유중인 쿠폰 수</span>
+                    </div>
+                    <div class="summary-card">
+                        <span class="summary-label">포인트</span>
+                        <strong class="summary-value" th:text="${#numbers.formatInteger(homeSummary.totalPoint, 3, 'COMMA')}">0</strong>
+                        <span class="summary-desc">현재 보유중인 포인트 합</span>
+                    </div>
+                    <div class="summary-card">
+                        <span class="summary-label">문의</span>
+                        <strong class="summary-value" th:text="${homeSummary.inquiryCount}">0</strong>
+                        <span class="summary-desc">현재 검토중인 문의 개수</span>
+                    </div>
+                </div>
+                <ul class="summary-guide">
+                    <li>주문 : 수취확인 안 한 주문건수</li>
+                    <li>쿠폰 : 현재 보유중인 쿠폰 수</li>
+                    <li>포인트 : 현재 보유중인 포인트 합</li>
+                    <li>문의 : 현재 검토중인 문의 개수</li>
+                </ul>
+            </section>
+
+            <div class="section-header">
+                <h2>최근주문내역</h2>
+                <a th:href="@{/my/order}" class="more">더보기 ></a>
+            </div>
+
+            <div class="order-list">
+                <div th:if="${#lists.isEmpty(recentOrders)}" class="empty-box">
+                    <p>최근 주문 내역이 없습니다.</p>
+                </div>
+
+                <div th:each="order : ${recentOrders}" class="order-item">
+                    <div class="thumb">
+                        <img th:src="@{${order.productImg}}" alt="상품 이미지" onerror="this.src='/img/sample.png'">
+                    </div>
+
+                    <div class="info">
+                        <p class="date" th:text="${#temporals.format(order.orderedAt, 'yyyy-MM-dd')}">2025-10-14</p>
+                        <p class="order-num">
+                            주문번호 :
+                            <a href="javascript:void(0)"
+                               th:text="${order.orderNo}"
+                               th:attr="onclick=|openModal('orderModal','${order.orderNo}', null, null, null, 'home')|">O20251014001</a>
+                        </p>
+                        <p class="product">
+                            [<a href="javascript:void(0)"
+                                th:text="${order.sellerCompany}"
+                                th:attr="onclick=|openModal('sellerModal', null, null, '${order.sellerId}', null, 'home')|">㈜그린가든</a>]
+                            <span th:text="${order.productName}"></span>
+                            (<span th:text="${order.quantity}"></span>개)
+                        </p>
+
+                        <p class="price">
+                            <span th:text="${#numbers.formatInteger(order.totalPrice, 3, 'COMMA')}">34,000</span>원
+                        </p>
+                    </div>
+
+                    <div class="status" th:text="${order.status}">배송완료</div>
+
+                    <div class="actions">
+                        <button type="button"
+                                th:if="${order.canConfirm}"
+                                th:attr="onclick=|openModal('confirmModal','${order.orderNo}','${order.proId}', null, '${order.orderItemId}', 'home', '${order.productName != null ? #strings.escapeJavaScript(order.productName) : ''}')|"
+                                class="btn-primary">구매확정</button>
+                        <button type="button"
+                                th:if="${!order.canConfirm and order.confirmYn == 'Y'}"
+                                class="btn-secondary done" disabled>구매확정 완료</button>
+                        <span th:if="${!order.canConfirm and order.confirmYn != 'Y'}" class="status-label muted">배송 진행 중</span>
+
+                        <button type="button"
+                                th:if="${order.canReview}"
+                                th:attr="onclick=|openModal('reviewModal','${order.orderNo}','${order.proId}', null, '${order.orderItemId}', 'home', '${order.productName != null ? #strings.escapeJavaScript(order.productName) : ''}')|"
+                                class="btn-primary">상품평작성</button>
+                        <button type="button"
+                                th:if="${!order.canReview and order.reviewYn == 'Y'}"
+                                class="btn-secondary done" disabled>상품평 작성완료</button>
+                        <span th:if="${!order.canReview and order.reviewYn != 'Y'}" class="status-label muted">구매확정 후 작성 가능</span>
+
+                        <button type="button"
+                                th:if="${order.canExchange}"
+                                th:attr="onclick=|openModal('exchangeModal','${order.orderNo}','${order.proId}', null, '${order.orderItemId}', 'home', '${order.productName != null ? #strings.escapeJavaScript(order.productName) : ''}')|"
+                                class="btn-primary">교환신청</button>
+                        <button type="button"
+                                th:if="${!order.canExchange and order.exchangeYn == 'Y'}"
+                                class="btn-secondary done" disabled>교환신청 완료</button>
+                        <span th:if="${!order.canExchange and order.exchangeYn != 'Y'}" class="status-label muted">교환신청 불가</span>
+
+                        <button type="button"
+                                th:if="${order.canReturn}"
+                                th:attr="onclick=|openModal('returnModal','${order.orderNo}','${order.proId}', null, '${order.orderItemId}', 'home', '${order.productName != null ? #strings.escapeJavaScript(order.productName) : ''}')|"
+                                class="btn-primary">반품신청</button>
+                        <button type="button"
+                                th:if="${!order.canReturn and order.returnYn == 'Y'}"
+                                class="btn-secondary done" disabled>반품신청 완료</button>
+                        <span th:if="${!order.canReturn and order.returnYn != 'Y'}" class="status-label muted">반품신청 불가</span>
+
+                        <form th:if="${order.canCancel}" th:action="@{/my/order/cancel}" method="post" class="inline-form">
+                            <input type="hidden" name="orderNo" th:value="${order.orderNo}">
+                            <input type="hidden" name="proId" th:value="${order.proId}">
+                            <input type="hidden" name="orderItemId" th:value="${order.orderItemId}">
+                            <input type="hidden" name="redirect" value="home">
+                            <button type="submit" class="btn-secondary danger">주문취소</button>
+                        </form>
+                        <span th:if="${order.cancelYn == 'Y'}" class="status-label">취소완료</span>
+                        <span th:if="${!order.canCancel and order.cancelYn != 'Y'}" class="status-label muted">취소불가</span>
+                    </div>
+                </div>
+            </div>
+            <div class="section-header">
+                <h2>포인트 적립 내역</h2>
+                <a th:href="@{/my/point}" class="more">더보기 ></a>
+            </div>
+            <table class="point-table">
+                <thead>
+                <tr>
+                    <th>날짜</th>
+                    <th>내용</th>
+                    <th>구분</th>
+                    <th>포인트</th>
+                    <th>주문번호</th>
+                    <th>유효기간</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(recentPoints)}">
+                    <td colspan="6">포인트 내역이 없습니다.</td>
+                </tr>
+                <tr th:each="point : ${recentPoints}">
+                    <td th:text="${point.earnedAt != null ? #temporals.format(point.earnedAt, 'yyyy-MM-dd') : '-'}"></td>
+                    <td th:text="${!#strings.isEmpty(point.note) ? point.note : '-'}"></td>
+                    <td th:text="${point.amount > 0 ? '적립' : '사용'}"></td>
+                    <td th:text="${point.amount > 0 ? '+' + #numbers.formatInteger(point.amount, 3, 'COMMA') : #numbers.formatInteger(point.amount, 3, 'COMMA')}"
+                        th:classappend="${point.amount > 0} ? ' plus' : ' minus'"></td>
+                    <td th:text="${point.orderNo != null ? point.orderNo : '-'}"></td>
+                    <td th:text="${point.expiredAt != null ? #temporals.format(point.expiredAt, 'yyyy-MM-dd') : '-'}"></td>
+                </tr>
+                </tbody>
+            </table>
+
+            <div class="section-header">
+                <h2>상품평 내역</h2>
+                <a th:href="@{/my/review}" class="more">더보기 ></a>
+            </div>
+            <table class="review-table">
+                <thead>
+                <tr>
+                    <th>번호</th>
+                    <th>상품명</th>
+                    <th>내용</th>
+                    <th>평점</th>
+                    <th>작성일</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(myReviews)}">
+                    <td colspan="5">작성한 상품평이 없습니다.</td>
+                </tr>
+                <tr th:each="review, iterStat : ${myReviews}">
+                    <td th:text="${iterStat.index + 1}">1</td>
+                    <td th:text="${review.productName}">상품명</td>
+                    <td class="left" th:text="${review.content}">내용</td>
+                    <td th:text="${review.ratingStars}">★★★★★</td>
+                    <td th:text="${review.createdAt != null ? #temporals.format(review.createdAt, 'yyyy-MM-dd') : '-'}">-</td>
+                </tr>
+                </tbody>
+            </table>
+
+            <div class="section-header">
+                <h2>문의 내역</h2>
+                <a th:href="@{/my/qna}" class="more">더보기 ></a>
+            </div>
+            <table class="inquiry-table">
+                <thead>
+                <tr>
+                    <th>번호</th>
+                    <th>문의유형</th>
+                    <th>제목</th>
+                    <th>상태</th>
+                    <th>작성일</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(recentInquiries)}">
+                    <td colspan="5">문의 내역이 없습니다.</td>
+                </tr>
+                <tr th:each="inquiry, iterStat : ${recentInquiries}">
+                    <td th:text="${iterStat.index + 1}">1</td>
+                    <td th:text="${inquiry.displayType}">문의유형</td>
+                    <td class="left">
+                        <a th:href="@{/cs/qna/view(inquiryId=${inquiry.inquiryId})}"
+                           th:text="${inquiry.title}">문의 제목</a>
+                    </td>
+                    <td class="status"
+                        th:classappend="${inquiry.statusClass}"
+                        th:text="${inquiry.displayStatus}">답변대기</td>
+                    <td th:text="${inquiry.createdAt != null ? #temporals.format(inquiry.createdAt, 'yyyy-MM-dd') : '-'}">-</td>
+                </tr>
+                </tbody>
+            </table>
+
+            <div class="section-header">
+                <h2>나의 설정</h2>
+            </div>
+            <div class="setting-list">
+                <div class="setting-item">
+                    <div class="setting-top">
+                        <span>기본배송지설정</span>
+                        <a th:href="@{/my/info}">변경</a>
+                    </div>
+                    <div class="setting-bottom"
+                         th:text="${myInfo != null && myInfo.addressBasic != null ? myInfo.addressBasic + (myInfo.addressDetail != null && !#strings.isEmpty(myInfo.addressDetail) ? ' ' + myInfo.addressDetail : '') : '등록된 기본배송지가 없습니다.'}">
+                        등록된 기본배송지가 없습니다.
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-top">
+                        <span>Email 설정</span>
+                        <a th:href="@{/my/info}">변경</a>
+                    </div>
+                    <div class="setting-bottom"
+                         th:text="${myInfo != null && !#strings.isEmpty(myInfo.email) ? myInfo.email : '등록된 이메일이 없습니다.'}">
+                        등록된 이메일이 없습니다.
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-top">
+                        <span>휴대폰 설정</span>
+                        <a th:href="@{/my/info}">변경</a>
+                    </div>
+                    <div class="setting-bottom"
+                         th:text="${myInfo != null && !#strings.isEmpty(myInfo.phone) ? myInfo.phone : '등록된 휴대폰 번호가 없습니다.'}">
+                        등록된 휴대폰 번호가 없습니다.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- 공통 푸터 -->
+<div th:replace="~{common/footer :: footer}"></div>
+
+<th:block th:replace="~{my/fragments/order-modals :: orderModals('home')}"></th:block>
+<script th:src="@{/js/my/mypage.js}"></script>
+
+</body>
+</html>

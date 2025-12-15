@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>3조 Green Garden</title>
+    <link rel="stylesheet" th:href="@{/css/index.css}">
+    <link rel="stylesheet" th:href="@{/css/common/header_index.css}">
+    <link rel="stylesheet" th:href="@{/css/common/index_nav.css}">
+</head>
+<!--
+    날짜 : 2025/09/23
+    이름 : 한탁원
+    내용 : Index 화면 구성
+-->
+<body>
+<div th:replace="~{common/header_index :: header}"></div>
+<main>
+    <!-- ====== 상단 메인 슬라이드 ====== -->
+    <div id="slide" class="banner-slider">
+        <div class="slides">
+            <img th:src="@{/images/slideBanner_005.png}" alt="특별 배너">
+            <img th:src="@{/images/slideBanner_003.png}" alt="가을 배너">
+            <img th:src="@{/images/slideBanner_004.png}" alt="겨울 배너">
+            <img th:src="@{/images/slideBanner_001.png}" alt="봄 배너">
+            <img th:src="@{/images/slideBanner_002.png}" alt="여름 배너">
+        </div>
+
+        <div class="dots">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+        </div>
+    </div>
+
+    <div th:replace="~{common/index_nav :: index_nav}"></div> <!-- 카테고리 네비 삽입 -->
+    <div id="Ad-banner-top">
+        <img th:src="@{/images/topBanner_002.png}" alt="여름 배너">
+    </div>
+    <div id="main">
+        <div class="content-wrap">
+            <section id="main-section">
+                <div class="product">
+                    <div id="best_title"><a>B E S T</a></div>
+                    <div id="best_top">
+                        <div class="best_top_product" th:each="product : ${topProducts}">
+                            <a th:href="@{/product/view(proId=${product.proId})}">
+                            <img th:if="${product.img1}" th:src="@{${product.img1}}" alt="상품 이미지">
+                            <p th:text="${product.name}">상품명</p>
+                            <span>
+                                <a th:text="${#numbers.formatInteger(product.price, 3, 'COMMA') + '원'}">30,000원</a>
+                                <a th:text="${product.discountRate + '%'}">10%</a>
+                            </span><br>
+                            <span>
+                                <a th:text="${#numbers.formatInteger(product.price * (1 - product.discountRate / 100.0), 3, 'COMMA') + '원'}">
+                                    27,000원
+                                </a>
+                                <button th:tex  t="${product.deliveryFee == 0 ? '무료배송' : product.deliveryFee + '원'}">
+                                    무료배송
+                                </button>
+                            </span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div id="best_bottom">
+                        <div class="best_bottom_product" th:each="product : ${bottomProducts}">
+                          <a th:href="@{/product/view(proId=${product.proId})}">
+                            <img th:if="${product.img1}" th:src="@{${product.img1}}" alt="상품 이미지">
+                            <p th:text="${product.name}">상품명</p>
+                            <span>
+                                <a th:text="${#numbers.formatInteger(product.price, 3, 'COMMA') + '원'}">30,000원</a>
+                                <a th:text="${product.discountRate + '%'}">10%</a>
+                            </span><br>
+                            <span>
+                                <a th:text="${#numbers.formatInteger(product.price * (1 - product.discountRate / 100.0), 3, 'COMMA') + '원'}">
+                                    27,000원
+                                </a>
+                                <button th:text="${product.deliveryFee == 0 ? '무료배송' : product.deliveryFee + '원'}">
+                                    무료배송
+                                </button>
+                            </span>
+                            </a>
+                        </div>
+                    </div>
+
+
+                    <div class="products right" title="HIT">
+                        <div class="products_item" th:each="product : ${hitList}">
+                           <a th:href="@{/product/view(proId=${product.proId})}">
+                            <img th:if="${product.img1}" th:src="@{${product.img1}}" alt="상품 이미지">
+                            <p th:text="${product.name}">상품명</p>
+
+                            <span>
+                            <a th:text="${#numbers.formatInteger(product.price, 3, 'COMMA') + '원'}">30,000원</a>
+                            <a th:text="${product.discountRate + '%'}">10%</a>
+                        </span><br>
+
+                            <span>
+                            <a th:text="${#numbers.formatInteger(product.price * (1 - product.discountRate / 100.0), 3, 'COMMA') + '원'}">
+                                27,000원
+                            </a>
+                            <button th:text="${product.deliveryFee == 0 ? '무료배송' : product.deliveryFee + '원'}">
+                                무료배송
+                            </button>
+                        </span>
+                          </a>
+                        </div>
+                    </div>
+
+                    <div class="products left" title="NEW">
+                    <div class="products_item" th:each="product : ${newList}">
+                        <a th:href="@{/product/view(proId=${product.proId})}">
+                            <img th:if="${product.img1}" th:src="@{${product.img1}}" alt="상품 이미지">
+                            <p th:text="${product.name}">상품명</p>
+                            <span>
+                                <a th:text="${#numbers.formatInteger(product.price, 3, 'COMMA') + '원'}">30,000원</a>
+                                <a th:text="${product.discountRate + '%'}">10%</a>
+                            </span><br>
+                            <span>
+                                <a th:text="${#numbers.formatInteger(product.price * (1 - product.discountRate / 100.0), 3, 'COMMA') + '원'}">
+                                    27,000원
+                                </a>
+                                <button th:text="${product.deliveryFee == 0 ? '무료배송' : product.deliveryFee + '원'}">
+                                    무료배송
+                                </button>
+                            </span>
+                            </a>
+                        </div>
+                    </div>
+
+                    
+                    <div class="products right" title="BRAND LEADER">
+
+                        <div class="products_item" th:each="product : ${brandLeaderList}">
+                          <a th:href="@{/product/view(proId=${product.proId})}">
+                            <img th:if="${product.img1}" th:src="@{${product.img1}}" alt="상품 이미지">
+                            <p th:text="${product.name}">상품명</p>
+
+                            <span>
+                            <a th:text="${#numbers.formatInteger(product.price, 3, 'COMMA') + '원'}">30,000원</a>
+                            <a th:text="${product.discountRate + '%'}">10%</a>
+                        </span><br>
+                            <span>
+                            <a th:text="${#numbers.formatInteger(product.price * (1 - product.discountRate / 100.0), 3, 'COMMA') + '원'}">
+                                27,000원
+                            </a>
+                            <button th:text="${product.deliveryFee == 0 ? '무료배송' : product.deliveryFee + '원'}">
+                                무료배송
+                            </button>
+                        </span>
+                        </a>
+                        </div>
+                    </div>
+
+                    <div class="products left" title="SALE">
+                        <div class="products_item" th:each="product : ${saleList}">
+                          <a th:href="@{/product/view(proId=${product.proId})}">
+                            <img th:if="${product.img1}" th:src="@{${product.img1}}" alt="상품 이미지">
+                            <p th:text="${product.name}">상품명</p>
+
+                            <span>
+                            <a th:text="${#numbers.formatInteger(product.price, 3, 'COMMA') + '원'}">30,000원</a>
+                            <a th:text="${product.discountRate + '%'}">10%</a>
+                        </span><br>
+
+                            <span>
+                            <a th:text="${#numbers.formatInteger(product.price * (1 - product.discountRate / 100.0), 3, 'COMMA') + '원'}">
+                                27,000원
+                            </a>
+                            <button th:text="${product.deliveryFee == 0 ? '무료배송' : product.deliveryFee + '원'}">
+                                무료배송
+                            </button>
+                        </span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+<div th:replace="~{common/footer :: footer}"></div>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const slides = document.querySelectorAll("#slide .slides img");
+        const dots = document.querySelectorAll("#slide .dot");
+        let index = 0;
+
+        function showSlide(n) {
+            slides.forEach((slide, i) => {
+                slide.classList.toggle("active", i === n);
+                dots[i].classList.toggle("active", i === n);
+            });
+        }
+
+        function nextSlide() {
+            index = (index + 1) % slides.length;
+            showSlide(index);
+        }
+
+        // 초기 표시
+        showSlide(index);
+
+        // 4초마다 전환
+        setInterval(nextSlide, 4000);
+
+        // 점 클릭 시 해당 슬라이드로 이동
+        dots.forEach((dot, i) => {
+            dot.addEventListener("click", () => {
+                index = i;
+                showSlide(index);
+            });
+        });
+    });
+</script>
+
+</body>
+</html>

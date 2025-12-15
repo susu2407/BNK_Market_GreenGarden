@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>마이페이지 | 문의 내역</title>
+
+    <!-- 공통 CSS -->
+    <link rel="stylesheet" th:href="@{/css/common/headerWithSearch.css}">
+    <link rel="stylesheet" th:href="@{/css/common/footer.css}">
+
+    <!-- my 전용 CSS -->
+    <link rel="stylesheet" th:href="@{/css/my/home.css}">
+    <link rel="stylesheet" th:href="@{/css/my/qna.css}">
+    <link rel="stylesheet" th:href="@{/css/my/aside.css}">
+</head>
+<body>
+
+<!-- 공통 헤더 -->
+<div th:replace="~{common/headerNoSearch :: headerNoSearch}"></div>
+
+<main class="mypage-container">
+    <!-- 어사이드 -->
+    <div th:replace="~{my/aside :: aside}"></div>
+
+    <!-- 본문 -->
+    <section class="content">
+        <h1>문의 내역</h1>
+        <p class="lead"
+           th:text="'등록된 문의 ' + (${qnaSummary == null ? 0 : qnaSummary.totalCount}) + '건 · 답변대기 ' + (${qnaSummary == null ? 0 : qnaSummary.waitingCount}) + '건 · 답변완료 ' + (${qnaSummary == null ? 0 : qnaSummary.completedCount}) + '건'">
+            배송, 교환, 상품에 대한 질문을 등록하고 답변 상태를 확인하세요.
+        </p>
+
+        <div class="banner-area" th:insert="~{my/fragments/banner :: mypageBanner}"></div>
+
+        <!-- 인트로 안내 -->
+        <div class="qna-intro">
+            <div class="intro-card">
+                <h3>자주 묻는 질문</h3>
+                <p>배송 지연, 교환/반품, 회원 정보 변경 등 자주 묻는 질문을 먼저 확인해 보세요.</p>
+            </div>
+            <div class="intro-card">
+                <h3>1:1 문의 운영시간</h3>
+                <p>평일 09:00~18:00 · 주말/공휴일 휴무<br>답변은 영업일 기준 24시간 이내 제공됩니다.</p>
+            </div>
+            <div class="intro-card">
+                <h3>문의 작성 가이드</h3>
+                <p>주문번호와 상세 내용을 남겨주시면 보다 정확한 답변을 드릴 수 있습니다.</p>
+            </div>
+        </div>
+
+        <!-- 필터 영역 -->
+        <div class="qna-filters">
+            <div class="chip-group">
+                <button class="chip active" type="button">
+                    전체 <span class="count"
+                             th:text="${qnaSummary == null ? 0 : qnaSummary.totalCount}">0</span>
+                </button>
+                <button class="chip" type="button">
+                    배송 <span class="count"
+                             th:text="${qnaSummary == null ? 0 : qnaSummary.getTypeCount('배송')}">0</span>
+                </button>
+                <button class="chip" type="button">
+                    교환/반품 <span class="count"
+                                th:text="${qnaSummary == null ? 0 : qnaSummary.getTypeCount('교환/반품')}">0</span>
+                </button>
+                <button class="chip" type="button">
+                    상품 <span class="count"
+                             th:text="${qnaSummary == null ? 0 : qnaSummary.getTypeCount('상품')}">0</span>
+                </button>
+                <button class="chip" type="button">
+                    기타 <span class="count"
+                             th:text="${qnaSummary == null ? 0 : qnaSummary.getTypeCount('기타')}">0</span>
+                </button>
+            </div>
+            <div class="actions">
+                <button class="btn-outline" type="button">FAQ 보기</button>
+                <a class="btn-primary" th:href="@{/cs/qna/write}">문의 등록</a>
+            </div>
+        </div>
+
+        <!-- 문의 테이블 -->
+        <div class="table-wrapper qna-table-wrapper" th:if="${qnaList != null and !#lists.isEmpty(qnaList)}">
+            <table class="data-table qna-table">
+                <thead>
+                <tr>
+                    <th>번호</th>
+                    <th>유형</th>
+                    <th>제목</th>
+                    <th>진행상태</th>
+                    <th>작성일</th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- 실제 데이터 -->
+                <tr th:each="qna, iter : ${qnaList}">
+                    <td th:text="${iter.count}">1</td>
+                    <td th:text="${qna.displayType}">배송</td>
+                    <td class="left">
+                        <a th:href="@{/cs/qna/view(inquiryId=${qna.inquiryId})}" th:text="${qna.title}">문의 제목</a>
+                    </td>
+                    <td class="status" th:classappend="${qna.statusClass}"
+                        th:text="${qna.displayStatus}">답변대기</td>
+                    <td th:text="${#temporals.format(qna.createdAt, 'yyyy-MM-dd')}">2025-09-30</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 문의 내역 없음 -->
+        <div class="empty-state" th:if="${#lists.isEmpty(qnaList)}">
+            등록된 문의가 없습니다. 궁금한 사항을 남겨주세요.
+        </div>
+
+        <div class="pagination" th:if="${qnaPage != null and qnaPage.totalPages > 1}">
+            <a class="page-link prev"
+               th:classappend="${!qnaPage.hasPrev}? ' disabled'"
+               th:href="${qnaPage.hasPrev} ? @{/my/qna(page=${qnaPage.prevPage})} : '#'"
+               th:attr="aria-disabled=${!qnaPage.hasPrev}, tabindex=${!qnaPage.hasPrev}? -1 : null"
+               aria-label="이전 페이지">이전</a>
+            <a class="page-link"
+               th:each="p : ${#numbers.sequence(qnaPage.startPage, qnaPage.endPage)}"
+               th:classappend="${p == qnaPage.currentPage}? ' active'"
+               th:href="@{/my/qna(page=${p})}"
+               th:text="${p}">1</a>
+            <a class="page-link next"
+               th:classappend="${!qnaPage.hasNext}? ' disabled'"
+               th:href="${qnaPage.hasNext} ? @{/my/qna(page=${qnaPage.nextPage})} : '#'"
+               th:attr="aria-disabled=${!qnaPage.hasNext}, tabindex=${!qnaPage.hasNext}? -1 : null"
+               aria-label="다음 페이지">다음</a>
+        </div>
+
+        <!-- 추가 액션 -->
+        <div class="qna-actions">
+            <button class="btn-outline" type="button">이전 문의 불러오기</button>
+        </div>
+
+        <!-- 안내 박스 -->
+        <div class="qna-guide">
+            <div class="guide-item">
+                <strong>답변 알림</strong>
+                <span>답변 완료 시 이메일과 문자로 안내해 드립니다.</span>
+            </div>
+            <div class="guide-item">
+                <strong>개인정보 보호</strong>
+                <span>주문번호 및 연락처 등 개인정보는 관리자에게만 노출됩니다.</span>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- 공통 푸터 -->
+<div th:replace="~{common/footer :: footer}"></div>
+
+</body>
+</html>
