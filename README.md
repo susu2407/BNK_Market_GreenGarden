@@ -1,15 +1,16 @@
-케이마켓피그마 : https://www.figma.com/design/amLy5z6BomEXjUgbAdnB8F/
-
-3조피그마: [https://www.figma.com/board/6Jo7F300ovWIcDz6QiGuo4/3%EC%A1%B0_2%EC%B0%A8%EB%AF%B8%EB%8B%88%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8?node-id=0-1&t=rJgBD6yy6pGQASaU-1]
-
-3조엑셀: https://docs.google.com/spreadsheets/d/19zL2yzpaBrGRmPTm4cGDgpbHTyGyVo3kn_RG8Y1trXk
-
-
 # Project2_Kmarket_Team3
 # 🛒 Kmarket 프로젝트
 BNK 부산은행 금융DT 아카데미 개발자 양성과정 팀 프로젝트  
 전자상거래 웹 시스템 구축 프로젝트
 컨셉 : 식물 판매 사이트_Green Garden
+
+영상 : https://youtu.be/NSWUFVP9LXI?si=kr6QChDZJUoqbJuV
+
+케이마켓피그마 : https://www.figma.com/design/amLy5z6BomEXjUgbAdnB8F/
+
+3조피그마: [https://www.figma.com/board/6Jo7F300ovWIcDz6QiGuo4/3%EC%A1%B0_2%EC%B0%A8%EB%AF%B8%EB%8B%88%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8?node-id=0-1&t=rJgBD6yy6pGQASaU-1]
+
+3조엑셀: https://docs.google.com/spreadsheets/d/19zL2yzpaBrGRmPTm4cGDgpbHTyGyVo3kn_RG8Y1trXk
 
 ---
 
@@ -146,6 +147,17 @@ BNK 부산은행 금융DT 아카데미 개발자 양성과정 팀 프로젝트
 본 저장소는 팀 프로젝트를 개인 포트폴리오 용도로 정리한 것입니다.
 아래는 저의 주요 기여 내용입니다.
 
+### 🤝 협업 기여
+- 팀원들의 원활한 소통과 프로젝트 진행 정리를 위한 환경 구축 
+- 디자이너 역할과 프론트엔드 구현 간의 연결 역할 수행
+- 기능 중심 개발 화면에 디자인을 적용하여 전체 서비스 완성도 향상
+
+### 🔗 화면 연결 및 사용자 흐름 검증
+- 모든 사용자 영역 페이지 간 `<a>` 태그 기반 화면 이동 연결 검증
+- 화면 설계서 기준으로 실제 구현 화면의 링크 누락 및 오류 수정
+- 사용자 주요 동선(메인 → 상품 → 장바구니 → 주문 → 마이페이지) 흐름 점검
+- UI 구현 이후 최종 프론트엔드 통합 테스트 역할 수행
+
 ### 🎨 UI/UX & Frontend Design
 - 마켓 웹사이트 디자인 레퍼런스 조사 및 전체 UI 컨셉 기획
 - Figma 및 PPT 기반 화면 설계 자료 제작 후 팀 공유
@@ -157,13 +169,3 @@ BNK 부산은행 금융DT 아카데미 개발자 양성과정 팀 프로젝트
 ### 📊 Admin Dashboard
 - 관리자 메인 화면 통계 영역 UI 설계
 - 관리자 대시보드 통계 그래프 화면 구현
-
-### 🔗 화면 연결 및 사용자 흐름 검증
-- 모든 사용자 영역 페이지 간 `<a>` 태그 기반 화면 이동 연결 검증
-- 화면 설계서 기준으로 실제 구현 화면의 링크 누락 및 오류 수정
-- 사용자 주요 동선(메인 → 상품 → 장바구니 → 주문 → 마이페이지) 흐름 점검
-- UI 구현 이후 최종 프론트엔드 통합 테스트 역할 수행
-
-### 🤝 협업 기여
-- 디자이너 역할과 프론트엔드 구현 간의 연결 역할 수행
-- 기능 중심 개발 화면에 디자인을 적용하여 전체 서비스 완성도 향상
