@@ -1,4 +1,5 @@
 # Project2_Kmarket_Team3
+(원본 : [https://github.com/henu-1004/GreenGarden] )
 # 🛒 Kmarket 프로젝트
 BNK 부산은행 금융DT 아카데미 개발자 양성과정 팀 프로젝트  
 전자상거래 웹 시스템 구축 프로젝트
